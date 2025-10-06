@@ -1,18 +1,18 @@
 const bcrypt = require('bcrypt');
 const user = require('../models/userModel');
-const { JsonWebTokenError } = require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 
 const registerUser = async (userData) => {
-    const existingUser = await user.findOne({ username: userData.username });
-    if (existingUser) {
-        throw new Error('Username already exists');
-    }
+    // const existingUser = await user.findOne({ username: userData.username });
+    // if (existingUser) {
+    //     throw new Error('Username already exists');
+    // }
 
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(userData.password, saltRounds);
     
     const newUser = new user({ 
-        username: userData.username, 
+        ...userData, 
         password: hashedPassword 
     });
     
@@ -49,7 +49,7 @@ const generateAuthToken = (user) => {
         username: user.username
     };
 
-    return JsonWebTokenError.sign(
+    return jwt.sign(
         payload,
         process.env.JWT_SECRET || 'fallback_secret',
         {
